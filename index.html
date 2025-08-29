@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Airbnb Fee Calculator – For Hosts & Guests</title>
+    <meta name="description" content="The most accurate and simple Airbnb Fee Calculator for hosts and guests. Calculate your net payout or total booking cost in real-time. SEO-friendly and mobile-ready." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      /* Simple transition for accordion */
+      .accordion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+      }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root">
+        <div class="bg-gray-50 min-h-screen font-sans text-gray-800">
+            <main class="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
+                
+                <!-- Hero Section -->
+                <header class="text-center py-12 md:py-16">
+                  <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Airbnb Fee Calculator
+                  </h1>
+                  <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Instantly calculate your earnings as a host or your total cost as a guest. Our simple tool provides a clear breakdown of Airbnb service fees.
+                  </p>
+                  <div class="flex justify-center gap-4">
+                    <a href="#host-calculator" class="px-6 py-3 font-semibold rounded-lg shadow-sm transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 inline-block">I am a Host</a>
+                    <a href="#guest-calculator" class="px-6 py-3 font-semibold rounded-lg shadow-sm transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 bg-gray-200 text-gray-800 hover:bg-gray-300 focus:ring-gray-400 inline-block">I am a Guest</a>
+                  </div>
+                </header>
+        
+                <!-- Calculators Section -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                    <!-- Host Calculator -->
+                    <div id="host-calculator" class="bg-white p-6 sm:p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-center mb-6 text-gray-900">🏡 Host Payout Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="host-nightly-rate" class="block text-sm font-medium text-gray-700">Nightly Rate ($)</label>
+                                <div class="mt-1 relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
+                                        <span class="text-gray-500 sm:text-sm">$</span>
+                                    </div>
+                                    <input type="number" id="host-nightly-rate" placeholder="150" class="calculator-input block w-full rounded-md border-gray-300 pl-7 pr-3 py-2 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" data-type="host">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="host-num-nights" class="block text-sm font-medium text-gray-700">Number of Nights</label>
+                                <input type="number" id="host-num-nights" placeholder="5" class="calculator-input mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" data-type="host">
+                            </div>
+                            <div>
+                                <label for="host-cleaning-fee" class="block text-sm font-medium text-gray-700">Cleaning Fee ($) (optional)</label>
+                                <div class="mt-1 relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
+                                        <span class="text-gray-500 sm:text-sm">$</span>
+                                    </div>
+                                    <input type="number" id="host-cleaning-fee" placeholder="50" class="calculator-input block w-full rounded-md border-gray-300 pl-7 pr-3 py-2 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" data-type="host">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="host-fee-percentage" class="block text-sm font-medium text-gray-700">Host Service Fee (%)</label>
+                                <div class="mt-1 relative rounded-md shadow-sm">
+                                    <input type="number" id="host-fee-percentage" value="3" step="0.1" class="calculator-input block w-full rounded-md border-gray-300 pr-8 pl-3 py-2 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" data-type="host">
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center">
+                                        <span class="text-gray-500 sm:text-sm">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="my-6 border-gray-200">
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 rounded-lg">
+                                <p class="font-semibold text-gray-700">Gross Earnings</p>
+                                <p id="host-gross-earnings" class="font-bold text-lg text-gray-900">$0.00</p>
+                            </div>
+                            <div class="flex justify-between items-center p-3 rounded-lg">
+                                <p id="host-fee-label" class="font-semibold text-gray-700">Airbnb Host Fee (3%)</p>
+                                <p id="host-service-fee" class="font-bold text-lg text-gray-900">- $0.00</p>
+                            </div>
+                            <div class="flex justify-between items-center p-3 rounded-lg bg-green-100">
+                                <p class="font-semibold text-green-800">Net Earnings</p>
+                                <p id="host-net-earnings" class="font-bold text-lg text-green-800">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guest Calculator -->
+                    <div id="guest-calculator" class="bg-white p-6 sm:p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-center mb-6 text-gray-900">✈️ Guest Cost Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="guest-nightly-rate" class="block text-sm font-medium text-gray-700">Nightly Rate ($)</label>
+                                <div class="mt-1 relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
+                                        <span class="text-gray-500 sm:text-sm">$</span>
+                                    </div>
+                                    <input type="number" id="guest-nightly-rate" placeholder="150" class="calculator-input block w-full rounded-md border-gray-300 pl-7 pr-3 py-2 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" data-type="guest">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="guest-num-nights" class="block text-sm font-medium text-gray-700">Number of Nights</label>
+                                <input type="number" id="guest-num-nights" placeholder="5" class="calculator-input mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" data-type="guest">
+                            </div>
+                            <div>
+                                <label for="guest-cleaning-fee" class="block text-sm font-medium text-gray-700">Cleaning Fee ($) (optional)</label>
+                                <div class="mt-1 relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
+                                        <span class="text-gray-500 sm:text-sm">$</span>
+                                    </div>
+                                    <input type="number" id="guest-cleaning-fee" placeholder="50" class="calculator-input block w-full rounded-md border-gray-300 pl-7 pr-3 py-2 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" data-type="guest">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="guest-fee-percentage" class="block text-sm font-medium text-gray-700">Guest Service Fee (%)</label>
+                                <div class="mt-1 relative rounded-md shadow-sm">
+                                    <input type="number" id="guest-fee-percentage" value="14.2" step="0.1" class="calculator-input block w-full rounded-md border-gray-300 pr-8 pl-3 py-2 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" data-type="guest">
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center">
+                                        <span class="text-gray-500 sm:text-sm">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="my-6 border-gray-200">
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 rounded-lg">
+                                <p class="font-semibold text-gray-700">Subtotal</p>
+                                <p id="guest-subtotal" class="font-bold text-lg text-gray-900">$0.00</p>
+                            </div>
+                            <div class="flex justify-between items-center p-3 rounded-lg">
+                                <p id="guest-fee-label" class="font-semibold text-gray-700">Airbnb Guest Fee (14.2%)</p>
+                                <p id="guest-service-fee" class="font-bold text-lg text-gray-900">+ $0.00</p>
+                            </div>
+                            <div class="flex justify-between items-center p-3 rounded-lg bg-blue-100">
+                                <p class="font-semibold text-blue-800">Total Amount Paid</p>
+                                <p id="guest-total-paid" class="font-bold text-lg text-blue-800">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- How to Use Section -->
+                <div class="bg-white p-6 sm:p-8 rounded-xl shadow-md">
+                  <h2 class="text-2xl font-bold mb-4 text-gray-900">How to Use the Calculator</h2>
+                  <div class="space-y-4 text-gray-600">
+                    <div>
+                      <h3 class="font-semibold text-lg text-gray-800">For Hosts:</h3>
+                      <ol class="list-decimal list-inside pl-2 mt-1 space-y-1">
+                        <li>Select the "I am a Host" calculator.</li>
+                        <li>Enter your <span class="font-medium">Nightly Rate</span> and the total <span class="font-medium">Number of Nights</span> for the booking.</li>
+                        <li>Add a <span class="font-medium">Cleaning Fee</span> if applicable.</li>
+                        <li>Your <span class="font-medium text-green-600">Net Earnings</span> are calculated instantly. You can also adjust the default 3% host fee for different scenarios.</li>
+                      </ol>
+                    </div>
+                     <div>
+                      <h3 class="font-semibold text-lg text-gray-800">For Guests:</h3>
+                      <ol class="list-decimal list-inside pl-2 mt-1 space-y-1">
+                        <li>Select the "I am a Guest" calculator.</li>
+                        <li>Enter the advertised <span class="font-medium">Nightly Rate</span> and <span class="font-medium">Number of Nights</span>.</li>
+                        <li>Don't forget the <span class="font-medium">Cleaning Fee</span> listed on the property page.</li>
+                        <li>The <span class="font-medium text-blue-600">Total Amount Paid</span> is updated in real-time. The guest fee is typically around 14.2%, but you can edit it.</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+        
+                <!-- SEO Article Section -->
+                <article class="prose prose-lg max-w-none bg-white p-8 rounded-xl shadow-md my-16">
+                    <h2 class="text-3xl font-bold">Understanding Airbnb Fees: A Guide for Hosts & Guests</h2>
+                    
+                    <p>Navigating Airbnb's fee structure can be confusing. Whether you're a host trying to price your property competitively or a guest wanting to understand the final cost, fees play a crucial role. This guide breaks down everything you need to know, and our Airbnb fee calculator makes the math simple.</p>
+                    
+                    <h3>What is an Airbnb Fee Calculator?</h3>
+                    <p>An Airbnb fee calculator is a tool designed to provide a transparent breakdown of costs associated with a booking. It separates the host's earnings from the guest's total payment, clearly showing how much Airbnb takes as a service fee from both parties. Our calculator helps you avoid surprises and plan your finances accurately.</p>
+        
+                    <h3>The Airbnb Host Fee Explained</h3>
+                    <p>Most hosts on Airbnb pay a "split-fee," which is typically <strong>3%</strong> of the booking subtotal (nightly rate + cleaning fee). This fee is automatically deducted from your payout. For example, if your gross earnings for a booking are $500, Airbnb's host fee would be $15, making your net payout $485. Our Airbnb host fee calculator helps you see this exact amount before a booking even happens.</p>
+                    
+                    <h3>The Airbnb Guest Fee Explained</h3>
+                    <p>Guests typically pay a service fee of under <strong>14.2%</strong> of the booking subtotal. This fee is added on top of the listing price and is shown to the guest at checkout. It covers Airbnb's operational costs, including 24/7 customer support. If a stay costs $300 before fees, a 14.2% guest fee would add $42.60, making the total for the guest $342.60. Use our Airbnb guest service fee calculator to see your final cost.</p>
+                    
+                    <h3>Why Our Calculator is the Best Choice</h3>
+                    <p>Simplicity, accuracy, and speed. We designed this tool to be the most intuitive Airbnb cost calculator available. It works for both hosts and guests, allows for editable fee percentages to match different scenarios, and provides instant results without page reloads. Bookmark it for all your future Airbnb planning!</p>
+                </article>
+        
+                <!-- FAQ Section -->
+                <div class="bg-white p-6 sm:p-8 rounded-xl shadow-md">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-900">Frequently Asked Questions</h2>
+                    <div class="space-y-2">
+                        <!-- FAQ Item 1 -->
+                        <div class="border-b border-gray-200 last:border-b-0">
+                            <button class="accordion-button w-full flex justify-between items-center text-left py-4">
+                                <span class="font-semibold text-gray-800">What percentage does Airbnb take from hosts?</span>
+                                <svg class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <p class="pb-4 text-gray-600">Most hosts pay a flat service fee of 3% of the booking subtotal. The subtotal includes the nightly rate plus the cleaning fee and any additional guest fees. This fee is automatically deducted from the host's payout.</p>
+                            </div>
+                        </div>
+                        <!-- FAQ Item 2 -->
+                        <div class="border-b border-gray-200 last:border-b-0">
+                            <button class="accordion-button w-full flex justify-between items-center text-left py-4">
+                                <span class="font-semibold text-gray-800">How much does Airbnb charge guests?</span>
+                                <svg class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <p class="pb-4 text-gray-600">Guests are typically charged a service fee that is under 14.2% of the booking subtotal. This fee helps cover the costs of running the Airbnb platform, including 24/7 customer support. The exact amount is shown to the guest during checkout before they confirm their booking.</p>
+                            </div>
+                        </div>
+                        <!-- FAQ Item 3 -->
+                        <div class="border-b border-gray-200 last:border-b-0">
+                            <button class="accordion-button w-full flex justify-between items-center text-left py-4">
+                                <span class="font-semibold text-gray-800">Does Airbnb have hidden fees?</span>
+                                <svg class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <p class="pb-4 text-gray-600">Airbnb aims for transparency, so all fees should be displayed at checkout before you pay. However, potential additional costs can include cleaning fees set by the host, taxes (like VAT or local occupancy taxes), and fees for extra guests. Always review the full price breakdown before booking.</p>
+                            </div>
+                        </div>
+                        <!-- FAQ Item 4 -->
+                        <div class="border-b border-gray-200 last:border-b-0">
+                            <button class="accordion-button w-full flex justify-between items-center text-left py-4">
+                                <span class="font-semibold text-gray-800">Is the Airbnb fee the same worldwide?</span>
+                                <svg class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <p class="pb-4 text-gray-600">No, fees can vary based on the country, the specific booking details, and local regulations. For example, hosts in some countries might be on a different fee structure (Host-only fee), and taxes can differ significantly. Our calculator uses the most common fee structure, but always check the specifics for your region.</p>
+                            </div>
+                        </div>
+                        <!-- FAQ Item 5 -->
+                        <div class="border-b border-gray-200 last:border-b-0">
+                            <button class="accordion-button w-full flex justify-between items-center text-left py-4">
+                                <span class="font-semibold text-gray-800">How can I increase my Airbnb net earnings?</span>
+                                <svg class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <p class="pb-4 text-gray-600">To increase your net earnings, you can optimize your pricing strategy for peak seasons, add a reasonable cleaning fee to cover your costs, offer weekly or monthly discounts to attract longer stays, and focus on getting great reviews to improve your listing's visibility and booking rate.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Social Share and CTA -->
+                <section class="text-center py-12">
+                    <h2 class="text-2xl font-bold mb-3 text-gray-900">Find this tool useful?</h2>
+                    <p class="text-gray-600 mb-6">Share it with other Airbnb hosts and travelers!</p>
+                    <div class="flex justify-center gap-4 mb-8">
+                        <a href="https://twitter.com/intent/tweet?text=Check%20out%20this%20awesome%20Airbnb%20Fee%20Calculator!&url=YOUR_URL_HERE" target="_blank" rel="noopener noreferrer" class="p-3 bg-gray-200 rounded-full hover:bg-blue-100 transition-colors">
+                            <svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6 text-blue-500"><path d="M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.11-.583v.06c0 2.257 1.605 4.14 3.737 4.568-.39.106-.803.163-1.227.163-.3 0-.593-.028-.877-.082.593 1.85 2.313 3.198 4.352 3.234-1.595 1.25-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.51 2.093 7.14 2.093 8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.91-.658 1.7-1.477 2.323-2.41z"></path></svg>
+                        </a>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=YOUR_URL_HERE" target="_blank" rel="noopener noreferrer" class="p-3 bg-gray-200 rounded-full hover:bg-blue-100 transition-colors">
+                            <svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6 text-blue-700"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"></path></svg>
+                        </a>
+                        <a href="https://api.whatsapp.com/send?text=Check%20out%20this%20awesome%20Airbnb%20Fee%20Calculator!%20YOUR_URL_HERE" target="_blank" rel="noopener noreferrer" class="p-3 bg-gray-200 rounded-full hover:bg-green-100 transition-colors">
+                            <svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6 text-green-500"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.011.261 1.983.758 2.825l-1.017 3.717 3.799-1.002c.813.435 1.734.673 2.684.673h.001c3.182 0 5.767-2.586 5.768-5.767.001-3.18-2.585-5.766-5.768-5.766zm0 0"></path><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm6.601 17.51c-.341.192-2.02.993-2.333 1.111s-.538.192-.782-.192c-.244-.384-.925-1.18-1.764-2.057s-1.425-1.51-1.606-1.782c-.181-.271-.031-.418.161-.55.169-.12.384-.303.521-.453s.181-.244.271-.405c.09-.161.045-.303-.015-.418s-.737-1.764-.981-2.428c-.244-.664-.499-.569-.68-.579s-.351-.015-.538-.015c-.187 0-.479.06-.723.303s-.925.902-1.169 2.193c-.244 1.291.564 2.548.654 2.71c.09.161 1.849 2.923 4.493 3.961.644.254 1.155.405 1.551.519.57.161 1.082.146 1.488-.09.453-.271 1.41-1.696 1.621-2.057.211-.362.211-.664.151-.856s-.244-.303-.488-.501zm0 0"></path></svg>
+                        </a>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md max-w-md mx-auto">
+                        <h3 class="font-semibold text-lg text-gray-800 mb-2">Subscribe for Airbnb Tips</h3>
+                        <p class="text-gray-600 mb-4 text-sm">Get insights on maximizing earnings and finding the best deals.</p>
+                        <form class="flex gap-2">
+                            <input type="email" placeholder="your.email@example.com" class="flex-grow p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <button type="submit" class="px-6 py-3 font-semibold rounded-lg shadow-sm transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500">Subscribe</button>
+                        </form>
+                    </div>
+                </section>
+        
+            </main>
+        
+            <footer class="text-center py-6 border-t border-gray-200">
+                <p class="text-gray-500">&copy; <span id="current-year">2024</span> Airbnb Fee Calculator. All rights reserved.</p>
+            </footer>
+        </div>
+    </div>
+    
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- Currency Formatter ---
+        const formatCurrency = (value) => {
+          return value.toLocaleString('en-US', {
+            style: 'currency',
+            currency: 'USD',
+          });
+        };
+
+        // --- Calculator Logic ---
+        const calculate = (type) => {
+          const rate = parseFloat(document.getElementById(`${type}-nightly-rate`).value) || 0;
+          const nights = parseInt(document.getElementById(`${type}-num-nights`).value) || 0;
+          const cleaning = parseFloat(document.getElementById(`${type}-cleaning-fee`).value) || 0;
+          const feePercent = parseFloat(document.getElementById(`${type}-fee-percentage`).value) || 0;
+
+          const accommodationTotal = rate * nights;
+          const subtotal = accommodationTotal + cleaning;
+          const serviceFee = subtotal * (feePercent / 100);
+
+          if (type === 'host') {
+            const grossEarnings = subtotal;
+            const netEarnings = grossEarnings - serviceFee;
+            document.getElementById('host-gross-earnings').textContent = formatCurrency(grossEarnings);
+            document.getElementById('host-service-fee').textContent = `- ${formatCurrency(serviceFee)}`;
+            document.getElementById('host-net-earnings').textContent = formatCurrency(netEarnings);
+            document.getElementById('host-fee-label').textContent = `Airbnb Host Fee (${feePercent}%)`;
+          } else { // guest
+            const totalPaid = subtotal + serviceFee;
+            document.getElementById('guest-subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('guest-service-fee').textContent = `+ ${formatCurrency(serviceFee)}`;
+            document.getElementById('guest-total-paid').textContent = formatCurrency(totalPaid);
+            document.getElementById('guest-fee-label').textContent = `Airbnb Guest Fee (${feePercent}%)`;
+          }
+        };
+
+        // --- Add Event Listeners to Calculator Inputs ---
+        const inputs = document.querySelectorAll('.calculator-input');
+        inputs.forEach(input => {
+          input.addEventListener('input', () => {
+            calculate(input.dataset.type);
+          });
+        });
+
+        // --- Accordion Logic ---
+        const accordions = document.querySelectorAll('.accordion-button');
+        accordions.forEach(accordion => {
+          accordion.addEventListener('click', () => {
+            const content = accordion.nextElementSibling;
+            const svg = accordion.querySelector('svg');
+            
+            // Toggle content visibility
+            if (content.style.maxHeight) {
+              content.style.maxHeight = null;
+              svg.classList.remove('rotate-180');
+            } else {
+              content.style.maxHeight = content.scrollHeight + "px";
+              svg.classList.add('rotate-180');
+            }
+          });
+        });
+
+        // --- Footer Year ---
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // --- Initial Calculation on Load ---
+        calculate('host');
+        calculate('guest');
+      });
+    </script>
+</body>
+</html>

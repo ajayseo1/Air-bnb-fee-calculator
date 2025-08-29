@@ -1,0 +1,5 @@
+{
+  "name": "Airbnb Fee Calculator (Static HTML)",
+  "description": "A modern, fast, and easy-to-use calculator for both Airbnb hosts and guests, built as a single, lightweight HTML file. Features real-time calculations for accurate financial planning.",
+  "requestFramePermissions": []
+}
